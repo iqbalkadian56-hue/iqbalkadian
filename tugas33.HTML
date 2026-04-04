@@ -1,0 +1,147 @@
+<!-- layouts/app.blade.php -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ $title ?? 'Startup App' }}</title>
+
+    <!-- Bootstrap + Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; }
+        .hero {
+            background: linear-gradient(135deg, #4f46e5, #3b82f6);
+            color: white;
+            padding: 100px 0;
+        }
+        .hero h1 { font-size: 3rem; font-weight: bold; }
+        .feature-card:hover {
+            transform: translateY(-5px);
+            transition: 0.3s;
+        }
+        .cta {
+            background: #111827;
+            color: white;
+            padding: 60px 0;
+        }
+    </style>
+</head>
+<body>
+
+@include('components.navbar')
+
+@yield('content')
+
+@include('components.footer')
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+
+
+<!-- components/navbar.blade.php -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-transparent position-absolute w-100">
+  <div class="container">
+    <a class="navbar-brand fw-bold" href="#">MyStartup</a>
+    <button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#nav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="nav">
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item"><a class="nav-link" href="#">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="#fitur">Fitur</a></li>
+        <li class="nav-item"><a class="nav-link" href="#kontak">Kontak</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+
+<!-- components/footer.blade.php -->
+<footer class="text-center p-4 bg-dark text-white">
+    <p>&copy; {{ date('Y') }} MyStartup</p>
+</footer>
+
+
+<!-- home.blade.php -->
+@extends('layouts.app')
+
+@section('content')
+
+<!-- HERO -->
+<section class="hero text-center">
+    <div class="container">
+        <h1>{{ $judul }}</h1>
+        <p class="lead">{{ $deskripsi }}</p>
+        <a href="#fitur" class="btn btn-light btn-lg mt-3">Mulai Sekarang</a>
+    </div>
+</section>
+
+
+<!-- CAROUSEL -->
+<div id="carouselExample" class="carousel slide">
+  <div class="carousel-inner">
+    @foreach($banners as $key => $banner)
+    <div class="carousel-item {{ $key == 0 ? 'active' : '' }}">
+      <img src="{{ $banner['image'] }}" class="d-block w-100" height="400">
+    </div>
+    @endforeach
+  </div>
+</div>
+
+
+<!-- FITUR -->
+<section id="fitur" class="container py-5">
+    <div class="text-center mb-5">
+        <h2>Fitur Unggulan</h2>
+        <p class="text-muted">Solusi modern untuk kebutuhan digital Anda</p>
+    </div>
+
+    <div class="row">
+        @foreach($fitur as $item)
+        <div class="col-md-4 mb-4">
+            <div class="card feature-card shadow border-0 text-center p-4">
+                <i class="bi bi-stars fs-1 text-primary"></i>
+                <h5 class="mt-3">{{ $item['nama'] }}</h5>
+                <p class="text-muted">{{ $item['deskripsi'] }}</p>
+            </div>
+        </div>
+        @endforeach
+    </div>
+</section>
+
+
+<!-- CTA -->
+<section class="cta text-center">
+    <div class="container">
+        <h2>Siap Menggunakan Sistem Kami?</h2>
+        <a href="#" class="btn btn-primary mt-3">Daftar Sekarang</a>
+    </div>
+</section>
+
+@endsection
+
+
+<!-- web.php -->
+Route::get('/', function () {
+    return view('home', [
+        'title' => 'Startup App',
+        'judul' => 'Platform Sistem Informasi Modern',
+        'deskripsi' => 'Meningkatkan efisiensi bisnis dengan teknologi digital',
+
+        'banners' => [
+            ['image' => 'https://via.placeholder.com/1200x400'],
+            ['image' => 'https://via.placeholder.com/1200x400'],
+            ['image' => 'https://via.placeholder.com/1200x400']
+        ],
+
+        'fitur' => [
+            ['nama' => 'Cepat', 'deskripsi' => 'Akses super cepat'],
+            ['nama' => 'Aman', 'deskripsi' => 'Keamanan terjamin'],
+            ['nama' => 'Cloud', 'deskripsi' => 'Berbasis cloud']
+        ]
+    ]);
+});
