@@ -85,19 +85,65 @@
   </section>
 
   <div class="container" id="tim">
-    <h2 style="margin-bottom:20px; color:#0033a0;">Data Tim</h2>
-    <div class="cards">
-      <div class="card">
-        <h3>Pelatih</h3>
-        <p>Bojan Hodak</p>
-      </div>
-      <div class="card">
-        <h3>Kapten</h3>
-        <p>Marc Klok</p>
-      </div>
-      <div class="card">
-        <h3>Stadion</h3>
-        <p>Gelora Bandung Lautan Api</p>
+    <h2 style="margin-bottom:20px; color:#0033a0;">Data Pemain</h2>
+
+    <!-- Form Tambah Pemain -->
+    <div class="card" style="margin-bottom: 30px;">
+      <h3>Tambah Pemain Baru</h3>
+      <form action="{{ route('players.store') }}" method="POST" style="margin-top: 15px;">
+        @csrf
+        <div style="display: flex; flex-wrap: wrap; gap: 15px;">
+          <input type="text" name="name" placeholder="Nama" required style="flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+          <input type="text" name="position" placeholder="Posisi" required style="flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+          <input type="number" name="age" placeholder="Umur" required style="flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+          <input type="text" name="nationality" placeholder="Kebangsaan" required style="flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+          <button type="submit" style="padding: 10px 20px; background: #0033a0; color: white; border: none; border-radius: 5px; cursor: pointer;">Tambah</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Tabel Daftar Pemain -->
+    <table>
+      <tr>
+        <th>Nama</th>
+        <th>Posisi</th>
+        <th>Umur</th>
+        <th>Kebangsaan</th>
+        <th>Aksi</th>
+      </tr>
+      @foreach($players as $player)
+      <tr>
+        <td>{{ $player->name }}</td>
+        <td>{{ $player->position }}</td>
+        <td>{{ $player->age }}</td>
+        <td>{{ $player->nationality }}</td>
+        <td>
+          <form action="{{ route('players.destroy', $player->id) }}" method="POST" style="display: inline;">
+            @csrf
+            @method('DELETE')
+            <button type="submit" style="padding: 5px 10px; background: #dc3545; color: white; border: none; border-radius: 3px; cursor: pointer;" onclick="return confirm('Yakin hapus?')">Hapus</button>
+          </form>
+          <button onclick="editPlayer({{ $player->id }}, '{{ $player->name }}', '{{ $player->position }}', {{ $player->age }}, '{{ $player->nationality }}')" style="padding: 5px 10px; background: #ffc107; color: black; border: none; border-radius: 3px; cursor: pointer; margin-left: 5px;">Edit</button>
+        </td>
+      </tr>
+      @endforeach
+    </table>
+
+    <!-- Modal Edit (sederhana dengan JS) -->
+    <div id="editModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000;">
+      <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 20px; border-radius: 10px; width: 400px;">
+        <h3>Edit Pemain</h3>
+        <form id="editForm" method="POST">
+          @csrf
+          @method('PUT')
+          <input type="hidden" id="editId" name="id">
+          <input type="text" id="editName" name="name" placeholder="Nama" required style="width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ddd; border-radius: 5px;"><br>
+          <input type="text" id="editPosition" name="position" placeholder="Posisi" required style="width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ddd; border-radius: 5px;"><br>
+          <input type="number" id="editAge" name="age" placeholder="Umur" required style="width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ddd; border-radius: 5px;"><br>
+          <input type="text" id="editNationality" name="nationality" placeholder="Kebangsaan" required style="width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ddd; border-radius: 5px;"><br>
+          <button type="submit" style="padding: 10px 20px; background: #0033a0; color: white; border: none; border-radius: 5px; cursor: pointer;">Simpan</button>
+          <button type="button" onclick="closeModal()" style="padding: 10px 20px; background: #6c757d; color: white; border: none; border-radius: 5px; cursor: pointer; margin-left: 10px;">Batal</button>
+        </form>
       </div>
     </div>
   </div>
@@ -129,7 +175,23 @@
   </div>
 
   <footer id="kontak">
-    <p>© 2026 Management Persib | Dibuat dengan HTML CSS 1 File</p>
+    <p>© 2026 Management Persib | Dibuat dengan Laravel</p>
   </footer>
+
+  <script>
+    function editPlayer(id, name, position, age, nationality) {
+      document.getElementById('editId').value = id;
+      document.getElementById('editName').value = name;
+      document.getElementById('editPosition').value = position;
+      document.getElementById('editAge').value = age;
+      document.getElementById('editNationality').value = nationality;
+      document.getElementById('editForm').action = '/players/' + id;
+      document.getElementById('editModal').style.display = 'block';
+    }
+
+    function closeModal() {
+      document.getElementById('editModal').style.display = 'none';
+    }
+  </script>
 </body>
 </html>
